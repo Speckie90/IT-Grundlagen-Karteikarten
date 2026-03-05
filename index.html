@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT-Grundlagen Karteikarten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b12;
+    --surface: #0e1220;
+    --surface2: #141929;
+    --border: #1c2236;
+    --border2: #252d45;
+    --text: #dce3f5;
+    --muted: #6b7599;
+    --muted2: #3d4870;
+
+    --cat-grundlagen: #3b82f6;
+    --cat-schnittstellen: #a78bfa;
+    --cat-system: #f59e0b;
+    --cat-speicher: #34d399;
+    --cat-prozessor: #f87171;
+    --cat-netzwerk: #22d3ee;
+    --cat-osi: #fb923c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,11,18,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px 0;
+  }
+
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .title-block h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: #fff;
+  }
+
+  .title-block p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stats {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .stat-known { font-size: 12px; color: #34d399; font-family: 'JetBrains Mono', monospace; }
+  .stat-unknown { font-size: 12px; color: #f87171; font-family: 'JetBrains Mono', monospace; }
+
+  .btn-reset {
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--muted);
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Sora', sans-serif;
+    transition: all .15s;
+  }
+  .btn-reset:hover { border-color: var(--muted); color: var(--text); }
+
+  /* Category pills */
+  .cat-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+
+  .cat-pill {
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+    font-family: 'Sora', sans-serif;
+  }
+  .cat-pill:hover { color: var(--text); }
+  .cat-pill.active {
+    color: #fff;
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Progress */
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width .4s ease, background .3s;
+  }
+
+  /* ── CARD ── */
+  .card-wrapper {
+    perspective: 1000px;
+    margin-bottom: 22px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    position: relative;
+    min-height: 280px;
+    border-radius: 16px;
+    padding: 36px 40px 28px;
+    transition: transform .05s, box-shadow .3s;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    user-select: none;
+  }
+
+  .card-inner:hover { transform: translateY(-2px); }
+  .card-inner.flipped {
+    background: var(--surface2);
+  }
+
+  .card-label {
+    position: absolute;
+    top: 14px;
+    left: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .card-hint {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    font-size: 10px;
+    color: var(--muted2);
+    font-family: 'JetBrains Mono', monospace;
+    transition: color .2s;
+  }
+  .card-inner:hover .card-hint { color: var(--muted); }
+
+  .card-body {
+    font-size: 17px;
+    line-height: 1.7;
+    font-weight: 600;
+    color: #f0f3fc;
+    margin-top: 14px;
+    white-space: pre-line;
+  }
+
+  .card-body.answer {
+    font-size: 15px;
+    font-weight: 400;
+    color: #c4cce8;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.75;
+  }
+
+  .card-status {
+    position: absolute;
+    bottom: 14px;
+    right: 18px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .card-glow {
+    position: absolute;
+    inset: -1px;
+    border-radius: 16px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s;
+    border: 1.5px solid transparent;
+  }
+  .card-inner.flipped .card-glow { opacity: 1; }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    transition: all .15s;
+  }
+  .btn:hover:not(:disabled) { color: var(--text); border-color: var(--muted); }
+  .btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+  .btn-known {
+    border-color: rgba(52,211,153,0.4);
+    background: rgba(52,211,153,0.07);
+    color: #34d399;
+  }
+  .btn-known:hover { background: rgba(52,211,153,0.14) !important; border-color: #34d399 !important; color: #34d399 !important; }
+
+  .btn-unknown {
+    border-color: rgba(248,113,113,0.4);
+    background: rgba(248,113,113,0.07);
+    color: #f87171;
+  }
+  .btn-unknown:hover { background: rgba(248,113,113,0.14) !important; border-color: #f87171 !important; color: #f87171 !important; }
+
+  /* Keyboard hint */
+  .kbd-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted2);
+    margin-bottom: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: .5px;
+  }
+
+  kbd {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── MINI MAP ── */
+  .minimap-label {
+    font-size: 11px;
+    color: var(--muted2);
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .minimap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .mini-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border2);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: var(--muted2);
+    cursor: pointer;
+    transition: all .12s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .mini-dot:hover { border-color: var(--muted); color: var(--muted); transform: scale(1.1); }
+  .mini-dot.known { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.45); color: #34d399; }
+  .mini-dot.unknown-dot { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.45); color: #f87171; }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+  }
+  .empty .emoji { font-size: 52px; margin-bottom: 18px; }
+  .empty h2 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .empty p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    padding: 11px 26px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Sora', sans-serif;
+    transition: opacity .15s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  /* Transitions */
+  .fade-in { animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 520px) {
+    .card-inner { padding: 30px 22px 24px; }
+    .card-body { font-size: 15px; }
+    .card-body.answer { font-size: 13px; }
+    header { padding: 12px 14px 0; }
+    main { padding: 18px 14px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="title-block">
+        <h1>🖥️ IT-Grundlagen Karteikarten</h1>
+        <p id="subtitle">67 Karten · inkl. OSI-Modell</p>
+      </div>
+      <div class="stats">
+        <span class="stat-known" id="stat-known">✓ 0 gewusst</span>
+        <span class="stat-unknown" id="stat-unknown">✗ 0 offen</span>
+        <button class="btn-reset" onclick="resetProgress()">↺ Reset</button>
+      </div>
+    </div>
+    <div class="cat-scroll" id="cat-scroll"></div>
+  </div>
+</header>
+
+<main>
+  <div id="main-content"></div>
+</main>
+
+<script>
+const CAT_COLORS = {
+  "Grundlagen":     "#3b82f6",
+  "Schnittstellen": "#a78bfa",
+  "System":         "#f59e0b",
+  "Speicher":       "#34d399",
+  "Prozessor":      "#f87171",
+  "Netzwerk":       "#22d3ee",
+  "OSI-Modell":     "#fb923c",
+};
+
+const CARDS = [
+  // Bit & Byte
+  {id:1,cat:"Grundlagen",q:"Was ist ein Bit?",a:"Ein Bit ist die kleinste Informationseinheit.\nEs kann 2 Zustände darstellen: 0 oder 1 (aus/an)."},
+  {id:2,cat:"Grundlagen",q:"Was ist ein Byte und wie viele Zustände kann es darstellen?",a:"1 Byte = 8 Bit.\nEin Byte kann 256 Zustände darstellen (0–255)."},
+  {id:3,cat:"Grundlagen",q:"Wie unterscheidet man MB/s von Mbit/s?",a:"MB/s = Megabyte pro Sekunde  →  B groß = Byte\nMbit/s = Megabit pro Sekunde  →  b klein = bit\n\n1 Byte = 8 Bit"},
+  {id:4,cat:"Grundlagen",q:"Was ist Hertz (Hz)?",a:"Hertz beschreibt eine Frequenz – die Anzahl sich wiederholender Vorgänge pro Sekunde in einem periodischen Signal.\n\n30 Hz = 30 Wiederholungen/s\n60 Hz = 60 Wiederholungen/s"},
+  // SI-Präfixe
+  {id:5,cat:"Grundlagen",q:"Nenne die wichtigsten SI-Präfixe von Kilo bis Peta.",a:"k  = Kilo      =   10³\nM  = Mega      =   10⁶\nG  = Giga      =   10⁹\nT  = Tera      =  10¹²\nP  = Peta      =  10¹⁵"},
+  {id:6,cat:"Grundlagen",q:"Was sind Binär-Präfixe und woran erkennt man sie?",a:"Binär-Präfixe enthalten immer ein \"i\" (KiB, MiB, GiB).\nBasis: 2  →  2¹⁰ = 1 024\n\n1 KiB = 1 024 Byte\n1 MiB = 1 048 576 Byte\n\nFür Menschen wird oft SI-Präfix gerundet verwendet."},
+  // EVA
+  {id:7,cat:"Grundlagen",q:"Was ist das EVA-Prinzip?",a:"EVA = Eingabe → Verarbeitung → Ausgabe\n(englisch: IPO = Input → Process → Output)\n\nBeispiel:\nTastatur  →  CPU  →  Monitor"},
+  // Strom
+  {id:8,cat:"Grundlagen",q:"Welche Stromart nutzen Computer, und welche Funktion hat das Netzteil?",a:"Computer nutzen Gleichstrom.\nDas Netzteil ist ein Transformator (Trafo), der den Wechselstrom aus der Steckdose in Gleichstrom umwandelt.\n\nVerbindung: Kaltgerätekabel (Schuko-Stecker)"},
+  // USB
+  {id:9,cat:"Schnittstellen",q:"Wofür steht USB, und welches Übertragungsverfahren nutzt es?",a:"USB = Universal Serial Bus\n\nNutzt serielle Datenübertragung:\nBits werden nacheinander übertragen."},
+  {id:10,cat:"Schnittstellen",q:"Nenne die USB-Versionen und ihre Geschwindigkeiten.",a:"USB 1.0  →   1,5 Mbit/s\nUSB 2.0  →   480 Mbit/s\nUSB 3.0 Gen 1×1  →   5 Gbit/s\nUSB 3.1 Gen 2×1  →  10 Gbit/s\nUSB 3.2 Gen 2×2  →  20 Gbit/s\nUSB 4   Gen 3×2  →  40 Gbit/s\nUSB4v2  Gen 4×2  →  80 Gbit/s\n\nAb USB 3.1: Stecker-Typ C"},
+  {id:11,cat:"Schnittstellen",q:"Was ist ein Protokoll?",a:"Ein Protokoll ist ein Regelwerk, das die Kommunikation zwischen zwei Geräten (Kommunikationspartnern) ermöglicht.\n\nBeispiel: USB 3.0 nutzt 8b10b:\nUm 8 Bit Nutzdaten zu übertragen, werden 10 Bit gesendet\n→ 2 Bit Overhead"},
+  // Seriell vs. Parallel
+  {id:12,cat:"Schnittstellen",q:"Was ist der Unterschied zwischen serieller und paralleler Datenübertragung?",a:"Seriell:\nBits werden nacheinander übertragen.\n→ USB, SATA, RS-232\n\nParallel:\nMehrere Bits werden gleichzeitig übertragen.\n→ PATA (IDE), LPT (Drucker)"},
+  {id:13,cat:"Schnittstellen",q:"Was ist PATA?",a:"PATA = Parallel ATA (AT Attachment)\nFrüher als IDE bekannt.\n\n\"AT\" = Advanced Technology (IBM-Produktname)\nNutzt Flachbandkabel für parallele Datenübertragung.\nDB-25 ist ein paralleler Stecker."},
+  // SATA
+  {id:14,cat:"Schnittstellen",q:"Was ist SATA und welche Vorteile hat es gegenüber PATA?",a:"SATA = Serial ATA\n\nVorteile:\n• Seriell statt parallel\n• Physikalisch kleiner (7 Kontakte)\n• Günstiger in der Herstellung\n\nGeschwindigkeiten:\nSATA I   →  1,5 Gbit/s\nSATA II  →    3 Gbit/s\nSATA III →    6 Gbit/s"},
+  // PCIe
+  {id:15,cat:"Schnittstellen",q:"Was ist PCIe und was hat es abgelöst?",a:"PCIe = PCI Express, eingeführt 2003.\nAktueller Standard für Erweiterungskarten.\n\nHat abgelöst: PCI, PCI-X, AGP\n\nBasis für: SATA Express, M.2, Thunderbolt\n\nCodierung:\nPCIe 1–2: 8b/10b\nPCIe 3–5: 128b/130b\nPCIe 6+:  242B/256B"},
+  {id:16,cat:"Schnittstellen",q:"Was sind PCIe Lanes?",a:"Lanes = Spuren zur Datenübertragung.\nPCIe kann x1 bis x16 Lanes nutzen.\n\nx1  =   7 Kontakte\nx16 = 112 Kontakte (16 × 7)\n\nMehr Lanes = höhere Bandbreite.\nBurstrate = maximale Datenübertragungsrate (Spannungsspitze)."},
+  {id:17,cat:"Schnittstellen",q:"Was ist M.2?",a:"M.2 ist ein Steckplatz, der mehrere Protokolle über einen Anschluss unterstützt:\n• PCIe\n• SATA Rev. 3.x\n• USB 3.2\n\nBesonders für SSDs geeignet.\nHat mSATA abgelöst.\n\nFormat-Angabe: z. B. 2280 = 22 mm breit, 80 mm lang."},
+  {id:18,cat:"Schnittstellen",q:"Was ist NVMe?",a:"NVMe = NVM Express\n\nSoftwareprotokoll, um SSDs über die physikalische Schnittstelle PCIe zu betreiben – ohne herstellerspezifische Treiber.\n\nStandardisiert auf dem Mainboard → alle NVMe-SSDs laufen mit derselben NVMe-Software."},
+  // BIOS/UEFI
+  {id:19,cat:"System",q:"Was ist das BIOS?",a:"BIOS = Basic Input/Output System\n\nFirmware (Betriebssystem) eines Mainboards.\nErkennt Massendatenspeicher und startet das OS.\n\nBootstrapping: BIOS startet (bootet) ein Betriebssystem, z. B. Linux."},
+  {id:20,cat:"System",q:"Was ist UEFI und wie unterscheidet es sich vom BIOS?",a:"UEFI = Unified Extensible Firmware Interface\n\n• Eingeführt 1998, heute Standard\n• Hat das BIOS weitgehend abgelöst\n• Wird oft \"UEFI-BIOS\" genannt – ist aber technisch nicht dasselbe\n• Neuere Technologie mit mehr Funktionen (grafische Oberfläche, Secure Boot …)"},
+  {id:21,cat:"System",q:"Was ist der CMOS-Speicher und wozu dient die CMOS-Batterie?",a:"CMOS = Halbleiterspeicher, aus dem das BIOS seine Einstellungen ausliest (Schreib-/Lesespeicher).\n\nCMOS-Batterie hält den Speicher mit Spannung – ohne sie gehen alle BIOS-Einstellungen verloren.\n\nLeere Batterie erkennbar an: Datum 01.01.1970 00:00 Uhr\n(= Unix-Epoche / Unixzeit)"},
+  // Speicher
+  {id:22,cat:"Speicher",q:"Wie funktioniert eine HDD (Festplatte)?",a:"HDD = Hard Disk Drive\n\nMagnetisches Speichermedium:\n• Rotierende Platter-Scheiben\n• Schreib-/Lesekopf am Aktuatorarm\n• Magnetismus speichert 0 & 1 (Nord/Süd)\n\nNichtflüchtig: Behält Daten ohne Strom.\nGehäuse durch Überdruck gegen Staub geschützt."},
+  {id:23,cat:"Speicher",q:"Wie funktioniert eine CD?",a:"CD = Compact Disk\n\n• Speichert Daten als Pits (Vertiefungen) und Lands (Flächen) auf einer Spiralspur\n• Material: Polycarbonat (Plastik)\n• Reflexionsschicht: Aluminium\n• Ausgelesen durch Laserdiode – Reflexionsunterschiede = 0/1\n• Schreiben: Laser brennt Pits ein"},
+  {id:24,cat:"Speicher",q:"Was ist der Unterschied zwischen flüchtigem und nichtflüchtigem Speicher?",a:"Flüchtig (volatile):\n→ Verliert Daten bei Stromverlust\n→ Beispiel: RAM\n\nNichtflüchtig (non-volatile):\n→ Behält Daten ohne Strom\n→ Beispiele: HDD, SSD, CD, DVD, Flash"},
+  // Prozessor
+  {id:25,cat:"Prozessor",q:"Was ist ein Transistor?",a:"Ein Transistor ist ein elektronisches Halbleiter-Bauelement – funktioniert als Ein-/Ausschalter (0/1).\n\nModerne Chips: Milliarden Transistoren\nKleinere Transistoren:\n• Mehr passen auf gleiche Fläche\n• Weniger Energieverbrauch\n• Haben heute physikalische Grenzen erreicht"},
+  {id:26,cat:"Prozessor",q:"Was ist ein Wafer?",a:"Ein Wafer ist eine kreisrunde oder quadratische, ca. 1 mm dicke Scheibe (meist Silizium).\n\nDient als Substrat (Grundplatte) für integrierte Schaltkreise (ICs/Chips).\n\nBeschriftung per Lithografie-Verfahren (\"Bedrucken\" mit Licht)."},
+  {id:27,cat:"Prozessor",q:"Aus welchen Hauptkomponenten besteht eine CPU?",a:"ALU (Arithmetisch-Logische Einheit)\n→ führt Rechenoperationen aus\n\nSteuerwerk\n→ dekodiert Befehle und steuert Ausführung\n\nRegister / Cache (L1–L4)\n→ schnellste Zwischenspeicher\n\nMMU (Memory Management Unit)\n→ übersetzt virtuelle in reale Adressen\n\nBusse: Datenbus · Adressbus · Steuerbus"},
+  {id:28,cat:"Prozessor",q:"Was ist der Unterschied zwischen L1, L2, L3 und L4 Cache?",a:"L1: 4–256 KB · schnellster · läuft mit CPU-Takt · direkt an ALU\nL2: 64 KB–12 MB · im Prozessor, außerhalb des Kerns\nL3: bis 256 MB · geteilt von allen Kernen · langsamer als L2\nL4: auf Mainboard (selten) · langsamster Cache\n\nFaustregel: Je höher die Nummer → größer, langsamer, weiter von ALU entfernt"},
+  {id:29,cat:"Prozessor",q:"Was ist Multithreading?",a:"Multithreading erlaubt einem Kern, zwei unabhängige Prozesse (Threads) quasi gleichzeitig zu bearbeiten.\n\n• Thread = Bearbeitung eines Programms\n• Virtuelle Kerne (2 Threads/Kern)\n• Nutzt weiterhin nur eine ALU\n\nBeispiel: 6 Performance-Cores × 2 + 8 Efficiency-Cores = 20 Threads"},
+  {id:30,cat:"Prozessor",q:"Was ist der Unterschied zwischen PGA, LGA und BGA?",a:"PGA (Pin Grid Array)\n→ Pins an der Unterseite der CPU (z. B. AMD AM4/AM5)\n\nLGA (Land Grid Array)\n→ Pins auf dem Mainboard, Kontaktflächen an CPU (z. B. Intel 1700)\n→ Verschiebt Kosten zum Mainboard-Hersteller\n\nBGA (Ball Grid Array)\n→ Verlötet, dauerhaft verbaut\n→ Laptops, Raspberry Pi, USB-Sticks"},
+  {id:31,cat:"Prozessor",q:"Was ist die x86-Architektur?",a:"Geht auf Intel 8086 (1978) zurück – heute marktbeherrschend.\n\nIntel & AMD sind die wichtigsten x86-Hersteller.\nBeide sind heute fabless (produzieren nicht selbst).\n\nDa beide x86 nutzen, läuft Windows auf beiden Plattformen.\n\nARM-Architektur: energieeffizienter, für Smartphones/Tablets (z. B. Apple M-Chips)."},
+  // RAM
+  {id:32,cat:"Speicher",q:"Was bedeutet DDR-SDRAM?",a:"DDR  = Double Data Rate (doppelte Datenrate)\nSDRAM = Synchronous Dynamic Random Access Memory\n\nAktuell: DDR5\nDDR-Generationen sind NICHT abwärtskompatibel\n→ unterschiedliche Keys (Aussparungen am Modul)"},
+  {id:33,cat:"Speicher",q:"Was ist der Unterschied zwischen DIMM und SO-DIMM?",a:"DIMM = Dual Inline Memory Module\n→ beidseitige Kontakte, für Desktop-PCs\n\nSO-DIMM = Small Outline DIMM\n→ kleiner, für Notebooks\n\nBeide nutzen DDR-Generationen (DDR1–DDR5)\nund sind nicht abwärtskompatibel."},
+  {id:34,cat:"Speicher",q:"Was ist der Base Clock (BCLK)?",a:"BCLK = Base Clock\nSynchronisiert verschiedene Komponenten (RAM, CPU).\n\nBeispiel:\nBCLK = 100 MHz\nCPU-Multiplikator = 46\n→ CPU-Takt = 4 600 MHz = 4,6 GHz"},
+  // Netzwerk
+  {id:35,cat:"Netzwerk",q:"Was ist eine MAC-Adresse?",a:"MAC = Media Access Control\nPhysische Adresse eines Netzwerkgeräts.\n\n• 48 Bit lang, hexadezimal\n• Erste 24 Bit = Hersteller-OUI\n• Letzte 24 Bit = individuelle Geräteadresse\n• Ist unveränderlich ins Gerät eingebrannt\n• Eindeutige Zuordnung möglich"},
+  {id:36,cat:"Netzwerk",q:"Wie ist eine IPv4-Adresse aufgebaut?",a:"4 Oktetts (je 8 Bit), dezimal, durch Punkte getrennt.\n\nBeispiel: 192.168.1.0/24\n→ Subnetzmaske: 255.255.255.0\n→ Netzadresse: 192.168.1.0\n→ Broadcast: 192.168.1.255\n→ Hosts: .1 bis .254 (254 Geräte)\n\nImmer mit Subnetzmaske angeben!"},
+  {id:37,cat:"Netzwerk",q:"Was ist CIDR?",a:"CIDR = Classless Inter-Domain Routing\n\nBeschreibt die Länge des Netzanteils mit einem /-Präfix.\n\nBeispiel: 10.0.0.0/24\n→ 24 Bit Netzanteil\n→  8 Bit Hostanteil\n→ 254 nutzbare Hosts\n\n/8 = Klasse A · /16 = Klasse B · /24 = Klasse C"},
+  {id:38,cat:"Netzwerk",q:"Was macht ein DHCP-Server?",a:"DHCP = Dynamic Host Configuration Protocol\n\nVergibt automatisch:\n• IP-Adresse\n• Subnetzmaske\n• Gateway\n\n3 Zuordnungstypen:\nStatisch   → feste IP an MAC-Adresse\nAutomatisch → permanent aus Pool\nDynamisch  → zeitlich begrenzt (Lease)"},
+  {id:39,cat:"Netzwerk",q:"Was ist ein Gateway?",a:"Gateway = Torweg / Übergang\n\nDefiniert den Übergang vom privaten LAN zum öffentlichen WAN (Internet).\n\nIn Enterprise-Umgebungen: standardmäßig letzte nutzbare Host-IP.\nBeispiel bei /24: x.x.x.254"},
+  {id:40,cat:"Netzwerk",q:"Was ist DNS?",a:"DNS = Domain Name System\n\nÜbersetzt Domainnamen in IP-Adressen.\nBeispiel: google.de → 142.250.185.68\n\ngTLD: .com .net .org .gov .mil .edu\nccTLD: .de .fr .uk … (immer 2 Buchstaben)\n\n13 Root-Server (A–M) verwalten die TLD-Struktur.\nDenic verwaltet alle .de-Domains."},
+  {id:41,cat:"Netzwerk",q:"Was ist NAT?",a:"NAT = Network Address Translation\n\nÜbersetzt private lokale IP → öffentliche IP des Anschlusses.\nAlle Geräte eines Netzwerks teilen eine externe IP.\n\nAbfolge:\n1. Gerät sendet Anfrage an Router\n2. NAT schreibt Quell-IP um (SNAT)\n3. Antwort kommt zurück an externe IP\n4. NAT liest net table aus → leitet an richtiges Gerät"},
+  {id:42,cat:"Netzwerk",q:"Was ist der Unterschied zwischen TCP und UDP?",a:"TCP = Transmission Control Protocol\n→ Verbindungsorientiert, zuverlässig, vollständig\n→ Für: Dateidownloads, Webseiten, E-Mail\n\nUDP = User Datagram Protocol\n→ Verbindungslos, minimal, schnell\n→ Für: Telefonie, Streaming, Online-Gaming\n\nBeide sind Transportschicht-Protokolle (OSI-Schicht 4)."},
+  {id:43,cat:"Netzwerk",q:"Was ist der Unterschied zwischen LAN, WAN und MAN?",a:"LAN = Local Area Network\n→ Netzwerk an einem Standort, gleiche Domain\n\nWAN = Wide Area Network\n→ Außerhalb des LANs (z. B. Internet)\n\nMAN = Metropolitan Area Network\n→ Regionales Netz (z. B. Stadtnetz)\n\nSoHo = Small Office / Home Office"},
+  {id:44,cat:"Netzwerk",q:"Was ist Ethernet?",a:"Ethernet ist ein Netzwerkprotokoll für kabelgebundene LANs.\n\nStecker: RJ-45 (8 Positionen / 8 Kontakte = 8 Kabeladern)\nKabel: Patch-Kabel / LAN-Kabel / Netzwerkkabel\n\nErmöglicht Kommunikation zwischen Geräten im Netzwerk.\nEthernet ≠ Kabel – es ist das Protokoll!"},
+  // IPv6
+  {id:45,cat:"Netzwerk",q:"Wie ist eine IPv6-Adresse aufgebaut?",a:"8 Blöcke à 16 Bit, hexadezimal, durch : getrennt.\nGesamtgröße: 128 Bit\n\nRegeln:\n• Führende Nullen weglassen: 0db8 → db8\n• Aufeinanderfolgende Null-Blöcke: :: (nur 1× pro Adresse)\n\nBeispiel:\n2001:db8::1/64\n→ /64 = Netzsegment (64 Bit) + Interface-ID (64 Bit)\n\nInsgesamt: 2¹²⁸ ≈ 340 Sextillionen Adressen"},
+  {id:46,cat:"Netzwerk",q:"Was sind Link-Local-Adressen in IPv6?",a:"Präfix: fe80::/10\n\n• Nur im lokalen Netzwerksegment gültig\n• Verlassen das Netz nicht\n• Werden automatisch konfiguriert (ohne DHCP)\n• Vergleichbar mit APIPA (169.254.0.0/16) bei IPv4\n\nZone-ID hinter % (Windows) gibt den Netzwerkadapter an.\nUnter Linux: z. B. enp0s3"},
+  {id:47,cat:"Netzwerk",q:"Was ist Unique Local Unicast (ULA) in IPv6?",a:"ULA = Unique Local Address\nPräfix: fd::/8 (für lokal generierte Adressen)\n\nStruktur:\nfd (8 Bit) | Site-ID (40 Bit) | Subnet-ID (16 Bit) | Interface-ID (64 Bit)\n\nEntspricht privaten IPv4-Adressen (RFC 1918).\nNicht im Internet routbar."},
+  {id:48,cat:"Netzwerk",q:"Was ist Global Unicast IPv6?",a:"Präfix: 2000::/3 – öffentlich routbare Adressen.\n\nAufbau:\n• Erste 32 Bit = Provider\n• Nächste 32 Bit = Kundennetz\n• Letzte 64 Bit = Interface-ID\n\nDokumentationsadresse: 2001:db8::/32\n\nVergabe: IANA → RIR → ISP → Endkunde"},
+  // DSL/Glasfaser
+  {id:49,cat:"Netzwerk",q:"Was ist DSL und welche Varianten gibt es?",a:"DSL = Digital Subscriber Line\nDigitale Technik auf analoger Kupferleitungsinfrastruktur.\n\nADSL     →   8 / 1 Mbit/s (down/up)\nADSL2+   →  25 / 3,5 Mbit/s\nVDSL     →  50 / 10 Mbit/s\nVDSL2    → 300 / 50 Mbit/s\nSDSL     →   3 / 3 Mbit/s (symmetrisch)\nHDSL     →   2 / 2 Mbit/s (symmetrisch)"},
+  {id:50,cat:"Netzwerk",q:"Was sind die Vor- und Nachteile von Glasfaser gegenüber Kupfer?",a:"Vorteile:\n✓ Kein Übersprechen (crosstalk)\n✓ Keine magnetischen Störungen\n✓ Keine Erdung nötig\n✓ Kein Brandrisiko durch Blitz/Kurzschluss\n✓ Geringere Übertragungsverluste\n✓ Höhere Abhörsicherheit\n\nNachteile:\n✗ Kein Power over Ethernet möglich\n✗ Empfindlich gegen mechanische Belastung\n✗ Höherer Konfektionierungsaufwand\n✗ Stecker empfindlich gegenüber Staub"},
+  {id:51,cat:"Netzwerk",q:"Was bedeuten FTTH, FTTB, FTTN, FTTS?",a:"FTTS = Fibre to the Street      → bis zum DSLAM\nFTTN = Fibre to the Node       → Ortsvermittlungsstelle\nFTTB = Fibre to the Basement  → bis ins Haus/Keller\nFTTH = Fibre to the Home      → bis in die Wohnung\nFTTD = Fibre to the Desk      → bis zum Schreibtisch\n\n\"Letzte Meile\": oft noch Kupfer zwischen DSLAM und Haus."},
+  // DOCSIS
+  {id:52,cat:"Netzwerk",q:"Was ist DOCSIS und welche Versionen gibt es?",a:"DOCSIS = Data Over Cable Service Interface Specification\nProtokoll für Datenübertragung über TV-Kabelnetze.\n\nVersion 1.0 →  38 / 27 Mbit/s\nVersion 3.0 → 1 600 / 216 Mbit/s\nVersion 3.1 → 10 Gbit/s / 1 Gbit/s\nVersion 4.0 → 10 Gbit/s / 6 Gbit/s"},
+  // System
+  {id:53,cat:"System",q:"Was ist eine Firewall?",a:"Eine Firewall ist ein Regelwerk (Filter), das bestimmt, welche Datenpakete in ein System ein- oder ausgehen dürfen.\n\n• Am Gerät: schützt vor Angriffen von außen und aus dem lokalen Netz\n• Am Router: filtert alles außerhalb des eigenen Netzwerks\n\nWindows Defender Firewall mit erweiterter Sicherheit = Oberfläche für den Kernel."},
+  {id:54,cat:"System",q:"Was ist ein Hypervisor und welche Typen gibt es?",a:"Ein Hypervisor (VMM) ermöglicht mehrere virtuelle Maschinen (VMs).\n\nTyp I – Bare Metal / Native:\nDirekt auf Hardware installiert.\nBeispiele: ProxMox, Hyper-V\n→ Teilt Ressourcen wirtschaftlich auf\n\nTyp II – Hosted:\nLäuft auf bestehendem Betriebssystem.\nBeispiele: VirtualBox, VMware Workstation"},
+  {id:55,cat:"System",q:"Was ist eine ISO-Datei?",a:"Eine ISO-Datei ist ein digitales Abbild (Image) eines optischen Datenträgers (CD/DVD/Blu-ray).\n\n• 1:1-Kopie aller Daten\n• Enthält Dateisystem, Struktur, Boot-Informationen\n• Keine Komprimierung\n• Basiert auf ISO-9660-Standard\n\nInstallationsdateien für Betriebssysteme sind immer ISO-Dateien."},
+  {id:56,cat:"System",q:"Was ist TPM?",a:"TPM = Trusted Platform Module\n\nSicherheits-Chip (meist auf dem Mainboard), der:\n• Hardware eindeutig identifiziert\n• Kryptografische Schlüssel speichert\n• Softwareherstellern Lizenzsicherung ermöglicht\n\nTPM 2.0 ist Pflichtvoraussetzung für Windows 11."},
+  {id:57,cat:"System",q:"Was ist HTTPS und HTML?",a:"HTTPS = Hypertext Transfer Protocol Secure\n→ Zustandsloses Protokoll zur Übertragung von Webseiten\n→ Das \"S\" steht für verschlüsselt (TLS)\n\nHTML = Hypertext Markup Language\n→ Textbasierte Auszeichnungssprache\n→ Strukturiert elektronische Dokumente\n→ Ist Teil von XML (Extensible Markup Language)"},
+  // OSI
+  {id:58,cat:"OSI-Modell",q:"Was ist das OSI-Referenzmodell?",a:"OSI = Open Systems Interconnection\n\nEin 7-Schichten-Modell der ISO, das Netzwerkkommunikation standardisiert beschreibt.\n\nDient als theoretisches Referenzmodell.\nIn der Praxis wird das TCP/IP-Modell (4 Schichten) verwendet.\n\nJede Schicht kommuniziert nur mit der direkt angrenzenden."},
+  {id:59,cat:"OSI-Modell",q:"Nenne alle 7 OSI-Schichten von unten nach oben.",a:"7 – Anwendungsschicht   (Application)\n6 – Darstellungsschicht  (Presentation)\n5 – Sitzungsschicht      (Session)\n4 – Transportschicht     (Transport)\n3 – Vermittlungsschicht  (Network)\n2 – Sicherungsschicht    (Data Link)\n1 – Bitübertragungsschicht (Physical)\n\nMerksatz (↑): \"Alle Deutschen Studenten Trinken Verschiedene Sorten Bier\""},
+  {id:60,cat:"OSI-Modell",q:"OSI Schicht 1 – Bitübertragungsschicht (Physical Layer)",a:"Überträgt rohe Bits über ein physisches Medium.\n\nZuständig für:\n• Spannungspegel, Übertragungsrate\n• Kabeltypen, Stecker, Steckverbinder\n\nBeispiele:\nEthernet-Kabel (RJ-45), Glasfaser,\nWLAN-Funk, USB-Kabel, Hub, Repeater\n\nEinheit: Bit"},
+  {id:61,cat:"OSI-Modell",q:"OSI Schicht 2 – Sicherungsschicht (Data Link Layer)",a:"Regelt Zugriff auf das Medium und fehlerfreie Übertragung zwischen direkt verbundenen Geräten.\n\nAdressierung: MAC-Adresse (48 Bit)\n\nUnterteilt in:\n• LLC = Logical Link Control\n• MAC = Media Access Control\n\nBeispiele: Ethernet, WLAN (802.11), Switch, Bridge\n\nEinheit: Frame"},
+  {id:62,cat:"OSI-Modell",q:"OSI Schicht 3 – Vermittlungsschicht (Network Layer)",a:"Logische Adressierung und Routing durch Netzwerke.\n\nAdressierung: IP-Adressen (IPv4 / IPv6)\n\nAufgaben:\n• Wegfindung (Routing)\n• Paketweiterleitung\n• Fragmentierung\n\nBeispiele: IP, ICMP, Router\n\nEinheit: Paket"},
+  {id:63,cat:"OSI-Modell",q:"OSI Schicht 4 – Transportschicht (Transport Layer)",a:"Ende-zu-Ende-Verbindung zwischen Anwendungen.\n\nAdressierung: Ports (0–65535)\n\nTCP  → verbindungsorientiert, zuverlässig (Segment)\nUDP  → verbindungslos, schnell (Datagramm)\n\nBeispiele:\nTCP: HTTP, FTP, SSH\nUDP: DNS, DHCP, Streaming\n\nEinheit: Segment / Datagramm"},
+  {id:64,cat:"OSI-Modell",q:"OSI Schicht 5 – Sitzungsschicht (Session Layer)",a:"Verwaltet und kontrolliert Verbindungen (Sitzungen) zwischen Anwendungen.\n\nAufgaben:\n• Aufbau, Steuerung, Abbau von Sitzungen\n• Synchronisation\n• Wiederaufnahme unterbrochener Verbindungen\n\nBeispiele: NetBIOS, RPC, TLS-Handshake-Verwaltung"},
+  {id:65,cat:"OSI-Modell",q:"OSI Schicht 6 – Darstellungsschicht (Presentation Layer)",a:"Kümmert sich um Darstellung, Codierung und Verschlüsselung von Daten.\n\nAufgaben:\n• Übersetzung von Datenformaten\n• Datenkomprimierung\n• Verschlüsselung / Entschlüsselung\n\nBeispiele: SSL/TLS, JPEG, MPEG, ASCII, Unicode, Base64"},
+  {id:66,cat:"OSI-Modell",q:"OSI Schicht 7 – Anwendungsschicht (Application Layer)",a:"Die dem Endnutzer nächste Schicht.\nStellt Netzwerkdienste für Anwendungen bereit.\n\nAufgaben:\n• Schnittstelle zwischen Netzwerk und Anwendung\n• Identifizierung von Kommunikationspartnern\n\nBeispiele:\nHTTP/HTTPS · FTP · SMTP · DNS · DHCP · SSH · Telnet"},
+  {id:67,cat:"OSI-Modell",q:"Welche Geräte und Protokolle gehören zu welcher OSI-Schicht?",a:"Schicht 7 – Anwendung:    HTTP, DNS, DHCP, FTP\nSchicht 6 – Darstellung:  TLS, JPEG, Unicode\nSchicht 5 – Sitzung:      NetBIOS, RPC\nSchicht 4 – Transport:    TCP, UDP  →  Port\nSchicht 3 – Vermittlung:  Router, IP  →  IP-Adresse\nSchicht 2 – Sicherung:    Switch, Bridge  →  MAC-Adresse\nSchicht 1 – Bitübertragung: Hub, Kabel, Repeater"},
+  {id:68,cat:"OSI-Modell",q:"Was ist der Unterschied zwischen OSI-Modell und TCP/IP-Modell?",a:"OSI-Modell:  7 Schichten (theoretisches Referenzmodell)\nTCP/IP:      4 Schichten (praktisches Protokollmodell)\n\nSchicht 1+2 (OSI)  →  Netzzugang (TCP/IP)\nSchicht 3   (OSI)  →  Internet   (TCP/IP)\nSchicht 4   (OSI)  →  Transport  (TCP/IP)\nSchicht 5–7 (OSI)  →  Anwendung  (TCP/IP)\n\nPraxis: TCP/IP · Lehre: OSI"},
+];
+
+// ── State ──────────────────────────────────────────────────────────────
+let selectedCat = "Alle";
+let currentIndex = 0;
+let isFlipped = false;
+let known = new Set();
+let unknown = new Set();
+
+const categories = ["Alle", ...Object.keys(CAT_COLORS)];
+
+function filtered() {
+  return CARDS.filter(c => selectedCat === "Alle" || c.cat === selectedCat);
+}
+
+function accentOf(cat) {
+  return CAT_COLORS[cat] || "#6366f1";
+}
+
+// ── Render ─────────────────────────────────────────────────────────────
+function renderCats() {
+  const scroll = document.getElementById("cat-scroll");
+  scroll.innerHTML = categories.map(cat => {
+    const color = CAT_COLORS[cat] || "#6366f1";
+    const active = cat === selectedCat;
+    return `<button class="cat-pill${active ? " active" : ""}"
+      style="${active ? `border-color:${color};background:${color}20;color:${color}` : ""}"
+      onclick="selectCat('${cat}')">${cat}</button>`;
+  }).join("");
+}
+
+function renderStats() {
+  document.getElementById("stat-known").textContent = `✓ ${known.size} gewusst`;
+  document.getElementById("stat-unknown").textContent = `✗ ${unknown.size} offen`;
+  const all = filtered();
+  document.getElementById("subtitle").textContent =
+    `${CARDS.length} Karten · inkl. OSI-Modell · ${all.length} in dieser Kategorie`;
+}
+
+function renderMain() {
+  const cards = filtered();
+  const content = document.getElementById("main-content");
+
+  if (cards.length === 0) {
+    content.innerHTML = `
+      <div class="empty">
+        <div class="emoji">🎉</div>
+        <h2>Alle Karten geschafft!</h2>
+        <p>Du hast alle Karten dieser Kategorie bearbeitet.</p>
+        <button class="btn-primary" onclick="resetProgress()">↺ Neu starten</button>
+      </div>`;
+    return;
+  }
+
+  const idx = Math.min(currentIndex, cards.length - 1);
+  const card = cards[idx];
+  const accent = accentOf(card.cat);
+  const pct = ((idx + 1) / cards.length * 100).toFixed(1);
+
+  const isKnown = known.has(card.id);
+  const isUnknown = unknown.has(card.id);
+  const statusHtml = isKnown
+    ? `<span class="card-status" style="color:#34d399">✓ gewusst</span>`
+    : isUnknown
+    ? `<span class="card-status" style="color:#f87171">✗ wiederholen</span>`
+    : "";
+
+  const flipControls = isFlipped ? `
+    <button class="btn btn-unknown" onclick="markCard(false)">✗ Nicht gewusst</button>
+    <button class="btn btn-known"  onclick="markCard(true)">✓ Gewusst</button>
+  ` : "";
+
+  // Minimap
+  const dots = cards.map((c, i) => {
+    let cls = "mini-dot";
+    if (known.has(c.id)) cls += " known";
+    else if (unknown.has(c.id)) cls += " unknown-dot";
+    const border = i === idx ? `border-color:${accent};` : "";
+    return `<div class="${cls}" style="${border}" onclick="jumpTo(${i})" title="${c.q.replace(/"/g,"&quot;")}">${i+1}</div>`;
+  }).join("");
+
+  content.innerHTML = `
+    <div class="progress-row">
+      <span>Karte ${idx+1} / ${cards.length}</span>
+      <span style="color:${accent};font-weight:600">${card.cat}</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width:${pct}%;background:${accent}"></div>
+    </div>
+
+    <div class="card-wrapper" onclick="flipCard()">
+      <div class="card-inner${isFlipped ? " flipped" : ""}" style="${isFlipped ? `border-color:${accent}66;box-shadow:0 0 32px ${accent}18` : ""}">
+        <div class="card-glow" style="border-color:${accent}55"></div>
+        <span class="card-label" style="color:${accent}">${isFlipped ? "Antwort" : "Frage"}</span>
+        <span class="card-hint">${isFlipped ? "◀ Zuklappen" : "▶ Aufdecken"}</span>
+        <div class="card-body${isFlipped ? " answer" : ""} fade-in">
+          ${(isFlipped ? card.a : card.q).replace(/\n/g, "<br>")}
+        </div>
+        ${statusHtml}
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" onclick="navigate(-1)" ${idx===0?"disabled":""}>← Zurück</button>
+      ${flipControls}
+      <button class="btn" onclick="navigate(1)" ${idx===cards.length-1?"disabled":""}>Weiter →</button>
+    </div>
+
+    <div class="kbd-hint">
+      <kbd>Space</kbd> umdrehen &nbsp;·&nbsp;
+      <kbd>←</kbd><kbd>→</kbd> navigieren &nbsp;·&nbsp;
+      <kbd>1</kbd> gewusst &nbsp;·&nbsp;
+      <kbd>2</kbd> nicht gewusst
+    </div>
+
+    <div class="minimap-label">Kartenübersicht</div>
+    <div class="minimap">${dots}</div>
+  `;
+}
+
+function render() {
+  renderCats();
+  renderStats();
+  renderMain();
+}
+
+// ── Actions ────────────────────────────────────────────────────────────
+function selectCat(cat) {
+  selectedCat = cat;
+  currentIndex = 0;
+  isFlipped = false;
+  render();
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  renderMain();
+}
+
+function navigate(dir) {
+  const cards = filtered();
+  currentIndex = Math.max(0, Math.min(cards.length - 1, currentIndex + dir));
+  isFlipped = false;
+  renderMain();
+  renderStats();
+}
+
+function jumpTo(i) {
+  currentIndex = i;
+  isFlipped = false;
+  renderMain();
+  renderStats();
+}
+
+function markCard(correct) {
+  const cards = filtered();
+  const card = cards[Math.min(currentIndex, cards.length - 1)];
+  if (!card) return;
+  if (correct) {
+    known.add(card.id);
+    unknown.delete(card.id);
+  } else {
+    unknown.add(card.id);
+    known.delete(card.id);
+  }
+  isFlipped = false;
+  const next = Math.min(currentIndex + 1, cards.length - 1);
+  currentIndex = next;
+  render();
+}
+
+function resetProgress() {
+  known.clear();
+  unknown.clear();
+  currentIndex = 0;
+  isFlipped = false;
+  render();
+}
+
+// ── Keyboard ───────────────────────────────────────────────────────────
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "BUTTON") return;
+  if (e.code === "Space" || e.key === " ") { e.preventDefault(); flipCard(); }
+  if (e.key === "ArrowRight") navigate(1);
+  if (e.key === "ArrowLeft")  navigate(-1);
+  if (e.key === "1" && isFlipped) markCard(true);
+  if (e.key === "2" && isFlipped) markCard(false);
+});
+
+// ── Init ───────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
